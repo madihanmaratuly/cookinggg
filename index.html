@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Шеф-Холодильник — Умный генератор рецептов из ваших продуктов</title>
+  <meta name="description" content="Введите продукты, которые есть у вас дома, и получите персонализированные рецепты вкусных блюд с пошаговыми инструкциями, расчетом порций и встроенным кулинарным таймером!">
+  
+  <!-- Иконка во вкладке -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍳</text></svg>">
+  
+  <!-- Основные стили -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="dark-theme"> <!-- Темная тема по умолчанию для премиального вида -->
+
+  <div class="app-wrapper">
+    <!-- Шапка -->
+    <header>
+      <div class="logo-container">
+        <div class="logo-icon">🍳</div>
+        <div class="logo-text">
+          <h1>Шеф-Холодильник</h1>
+          <p>Интеллектуальный радар рецептов из ваших ингредиентов</p>
+        </div>
+      </div>
+      <div class="header-controls">
+        <button class="theme-toggle-btn" id="theme-toggle" aria-label="Переключить тему">
+          <!-- Солнце для темной темы (клик переключает на светлую) -->
+          <svg id="sun-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+          <!-- Луна для светлой темы (скрыта по умолчанию) -->
+          <svg id="moon-icon" style="display:none;" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Основная сетка -->
+    <main class="main-layout">
+      
+      <!-- ЛЕВАЯ КОЛОНКА: ХОЛОДИЛЬНИК -->
+      <aside class="glass-panel fridge-section">
+        <h2 class="panel-title">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect><line x1="5" y1="10" x2="19" y2="10"></line><line x1="9" y1="5" x2="9" y2="7"></line><line x1="9" y1="14" x2="9" y2="16"></line></svg>
+          Мой Холодильник
+        </h2>
+        
+        <!-- Поиск продуктов -->
+        <div class="input-group">
+          <div class="search-input-wrapper">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="ingredient-search" placeholder="Что есть в холодильнике?..." autocomplete="off">
+            <button class="add-ingredient-btn" id="add-ingredient-btn" style="display:none;">Добавить</button>
+          </div>
+          <!-- Выпадающий список автозаполнения -->
+          <div class="autocomplete-dropdown" id="autocomplete-list"></div>
+        </div>
+
+        <!-- Быстрое добавление базовых продуктов -->
+        <div class="quick-add-container">
+          <span class="quick-add-title">Часто под рукой:</span>
+          <div class="quick-add-chips">
+            <button class="quick-chip" data-name="яйцо">🥚 Яйцо</button>
+            <button class="quick-chip" data-name="молоко">🥛 Молоко</button>
+            <button class="quick-chip" data-name="картофель">🥔 Картофель</button>
+            <button class="quick-chip" data-name="сыр">🧀 Сыр</button>
+            <button class="quick-chip" data-name="куриное филе">🍗 Курица</button>
+            <button class="quick-chip" data-name="помидоры">🍅 Помидоры</button>
+            <button class="quick-chip" data-name="макароны">🍝 Макароны</button>
+            <button class="quick-chip" data-name="мука">🌾 Мука</button>
+            <button class="quick-chip" data-name="лук">🧅 Лук</button>
+            <button class="quick-chip" data-name="чеснок">🧄 Чеснок</button>
+            <button class="quick-chip" data-name="шампиньоны">🍄 Грибы</button>
+            <button class="quick-chip" data-name="бекон">🥓 Бекон</button>
+          </div>
+        </div>
+
+        <!-- Полка холодильника (Выбранные продукты) -->
+        <div class="my-fridge-container">
+          <div class="fridge-status-bar">
+            <span>Внутри холодильника:</span>
+            <button class="clear-fridge-btn" id="clear-fridge">Очистить всё</button>
+          </div>
+          <div class="fridge-shelf" id="fridge-shelf" data-placeholder="Добавьте ингредиенты выше, чтобы начать подбор рецептов">
+            <!-- Сюда вставляются добавленные продукты -->
+            <div class="empty-shelf-text">Холодильник пока пуст. Добавьте ингредиенты из поиска или нажмите на быстрые продукты выше!</div>
+          </div>
+          <div class="fridge-status-bar" style="margin-top:4px;">
+            <span>У вас добавлено продуктов: <span class="fridge-count" id="fridge-count">0</span></span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- ПРАВАЯ КОЛОНКА: РЕЦЕПТЫ -->
+      <section class="recipes-panel">
+        
+        <!-- Поиск по названию рецепта и Добавление кастомного -->
+        <div class="search-filter-row">
+          <div class="text-search-wrapper">
+            <span style="color:var(--text-muted); margin-right:10px;">🔍</span>
+            <input type="text" id="recipe-search-text" placeholder="Поиск рецептов по названию блюда...">
+          </div>
+          <button class="add-custom-recipe-btn" id="open-custom-recipe-modal">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            Создать Рецепт
+          </button>
+        </div>
+
+        <!-- Вкладки Режима Совпадений -->
+        <div class="match-tabs-container">
+          <button class="match-tab active" data-mode="exact">
+            <span>Готовлю сейчас</span>
+            <span class="badge" id="badge-exact">0</span>
+          </button>
+          <button class="match-tab" data-mode="partial">
+            <span>Почти готово</span>
+            <span class="badge" id="badge-partial">0</span>
+          </button>
+          <button class="match-tab" data-mode="all">
+            <span>Все рецепты</span>
+            <span class="badge" id="badge-all">0</span>
+          </button>
+        </div>
+
+        <!-- Кнопка фильтров и активные фильтры -->
+        <div class="filters-toggle-row">
+          <div class="active-filters-summary" id="active-filters-summary">
+            <!-- Активные фильтры выводятся сюда -->
+          </div>
+          <button class="toggle-filters-btn" id="toggle-filters">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon></svg>
+            <span id="filters-btn-text">Развернуть фильтры</span>
+          </button>
+        </div>
+
+        <!-- Разворачиваемая панель фильтров -->
+        <div class="filters-expanded-panel" id="filters-panel">
+          <div class="filter-group">
+            <label for="filter-category">Категория</label>
+            <select id="filter-category">
+              <option value="">Все категории</option>
+              <option value="Завтрак">🍳 Завтраки</option>
+              <option value="Обед">🍲 Обеды</option>
+              <option value="Ужин">🍝 Ужины</option>
+              <option value="Перекус">🥪 Перекусы</option>
+              <option value="Десерт">🍰 Десерты</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label for="filter-cuisine">Кухня мира</label>
+            <select id="filter-cuisine">
+              <option value="">Все кухни</option>
+              <option value="Русская">Русская</option>
+              <option value="Итальянская">Итальянская</option>
+              <option value="Азиатская">Азиатская</option>
+              <option value="Французская">Французская</option>
+              <option value="Американская">Американская</option>
+              <option value="Английская">Английская</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label for="filter-time">Время готовки</label>
+            <select id="filter-time">
+              <option value="">Любое время</option>
+              <option value="15">До 15 минут</option>
+              <option value="30">До 30 минут</option>
+              <option value="60">До 60 минут</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label for="filter-difficulty">Сложность</label>
+            <select id="filter-difficulty">
+              <option value="">Любая сложность</option>
+              <option value="Легко">Легко</option>
+              <option value="Средне">Средне</option>
+              <option value="Сложно">Сложно</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Сетка рецептов -->
+        <div class="recipes-grid" id="recipes-grid">
+          <!-- Сюда динамически рендерятся карточки рецептов через JS -->
+        </div>
+
+      </section>
+
+    </main>
+
+    <!-- НИЖНЯЯ ПАНЕЛЬ: СПИСОК ПОКУПОК И ИЗБРАННОЕ -->
+    <section class="tab-view-container">
+      
+      <!-- Список покупок -->
+      <div class="glass-panel">
+        <h2 class="panel-title" style="border-left-color: var(--danger)">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
+          Список покупок
+        </h2>
+        <div class="shopping-actions">
+          <span style="font-size:0.85rem; color:var(--text-muted);">Продукты для покупки:</span>
+          <button class="clear-shopping-btn" id="clear-shopping">Очистить список</button>
+        </div>
+        <div style="margin-top: 12px; max-height: 250px; overflow-y: auto;">
+          <ul class="shopping-list-ul" id="shopping-list">
+            <!-- Ингредиенты для покупки рендерятся тут -->
+            <li style="text-align: center; color: var(--text-muted); font-size: 0.85rem; padding: 20px 0;">Ваш список покупок пуст. Добавляйте недостающие продукты из карточек рецептов!</li>
+          </ul>
+        </div>
+        <div class="shopping-actions" style="border-top: 1px solid var(--border-color); padding-top: 12px; margin-top: 12px;">
+          <button class="copy-shopping-btn" id="copy-shopping-list">Скопировать в буфер</button>
+        </div>
+      </div>
+
+      <!-- Избранные рецепты -->
+      <div class="glass-panel">
+        <h2 class="panel-title" style="border-left-color: var(--secondary)">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+          Мои Любимые Рецепты
+        </h2>
+        <div style="margin-top: 12px; max-height: 310px; overflow-y: auto;">
+          <ul class="shopping-list-ul" id="favorites-list">
+            <!-- Список избранного -->
+            <li style="text-align: center; color: var(--text-muted); font-size: 0.85rem; padding: 20px 0;">Вы пока не добавили ни одного рецепта в избранное. Нажмите на ❤️ на карточке блюда!</li>
+          </ul>
+        </div>
+      </div>
+
+    </section>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО COOKING VIEW (ПОШАГОВАЯ ГОТОВКА) -->
+  <div class="modal-overlay" id="cooking-modal" role="dialog" aria-modal="true">
+    <div class="modal-content">
+      <button class="close-modal-btn" id="close-cooking-modal" aria-label="Закрыть модальное окно">✕</button>
+      
+      <!-- Шапка модалки -->
+      <div class="modal-header-hero" id="modal-hero">
+        <!-- Заполняется динамически -->
+      </div>
+      
+      <!-- Тело модалки -->
+      <div class="modal-body">
+        
+        <!-- Левая колонка: Ингредиенты с чекбоксами -->
+        <div class="modal-ingredients-column">
+          <h3 class="section-subtitle">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="9" y1="9" x2="15" y2="9"></line><line x1="9" y1="13" x2="15" y2="13"></line><line x1="9" y1="17" x2="15" y2="17"></line></svg>
+            Ингредиенты
+          </h3>
+          
+          <!-- Калькулятор порций -->
+          <div class="portions-calc">
+            <span class="portions-label">Порций:</span>
+            <div class="portions-controls">
+              <button class="portions-btn" id="portion-minus" aria-label="Уменьшить порции">-</button>
+              <span class="portions-count" id="modal-portions-count">2</span>
+              <button class="portions-btn" id="portion-plus" aria-label="Увеличить порции">+</button>
+            </div>
+          </div>
+          
+          <!-- Чек-лист ингредиентов -->
+          <div class="ingredients-checklist" id="modal-ingredients-list">
+            <!-- Наполняется динамически -->
+          </div>
+        </div>
+
+        <!-- Правая колонка: Шаги готовки -->
+        <div class="modal-steps-column">
+          <h3 class="section-subtitle">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+            Шаги приготовления
+          </h3>
+          
+          <!-- Индикатор выполнения -->
+          <div class="cooking-progress-bar">
+            <div class="cooking-progress-fill" id="cooking-progress-fill"></div>
+          </div>
+
+          <div class="steps-list" id="modal-steps-list">
+            <!-- Наполняется динамически -->
+          </div>
+          
+          <!-- Кнопка финиша -->
+          <button class="finish-cooking-btn" id="finish-cooking-btn" style="display:none;">
+            <span>🎉 Блюдо Готово! Завершить</span>
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО ДОБАВЛЕНИЯ СВОЕГО РЕЦЕПТА -->
+  <div class="modal-overlay" id="custom-recipe-modal" role="dialog" aria-modal="true">
+    <div class="modal-content" style="max-width:750px;">
+      <button class="close-modal-btn" id="close-custom-recipe-modal" aria-label="Закрыть модальное окно">✕</button>
+      
+      <div class="modal-header-hero" style="padding:30px 40px; background:linear-gradient(135deg, rgba(99, 102, 241, 0.15), transparent), var(--bg-card);">
+        <div class="modal-title-row">
+          <span style="font-size:2.8rem;">📝</span>
+          <div class="modal-title-wrapper">
+            <h2 style="font-size:1.5rem;">Добавление своего рецепта</h2>
+            <p style="color:var(--text-muted); font-size:0.85rem; margin-top:4px;">Создайте свой фирменный рецепт, и он появится в поиске на основе продуктов!</p>
+          </div>
+        </div>
+      </div>
+      
+      <form id="custom-recipe-form" style="padding: 30px 40px;">
+        <div class="form-grid">
+          
+          <div class="form-group full-width">
+            <label for="recipe-name">Название блюда *</label>
+            <input type="text" id="recipe-name" required placeholder="Например: Пышный омлет с томатами">
+          </div>
+
+          <div class="form-group">
+            <label for="recipe-emoji">Эмодзи иконка *</label>
+            <select id="recipe-emoji" required>
+              <option value="🍳">🍳 Сковорода / Завтрак</option>
+              <option value="🍲">🍲 Кастрюля / Суп</option>
+              <option value="🍝">🍝 Паста / Макароны</option>
+              <option value="🥗">🥗 Салат / Овощи</option>
+              <option value="🍕">🍕 Пицца</option>
+              <option value="🥞">🥞 Блины / Оладьи</option>
+              <option value="🍰">🍰 Торт / Десерт</option>
+              <option value="🍞">🍞 Хлеб / Гренки</option>
+              <option value="🍗">🍗 Курица / Мясо</option>
+              <option value="🧀">🧀 Сыр</option>
+              <option value="🍄">🍄 Грибы</option>
+              <option value="🥣">🥣 Суп / Каша</option>
+              <option value="🧁">🧁 Кекс</option>
+              <option value="🍔">🍔 Бургер</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="recipe-category">Категория *</label>
+            <select id="recipe-category" required>
+              <option value="Завтрак">🍳 Завтрак</option>
+              <option value="Обед">🍲 Обед</option>
+              <option value="Ужин">🍝 Ужин</option>
+              <option value="Перекус">🥪 Перекус</option>
+              <option value="Десерт">🍰 Десерт</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="recipe-cuisine">Кухня *</label>
+            <select id="recipe-cuisine" required>
+              <option value="Русская">Русская</option>
+              <option value="Итальянская">Итальянская</option>
+              <option value="Азиатская">Азиатская</option>
+              <option value="Французская">Французская</option>
+              <option value="Американская">Американская</option>
+              <option value="Английская">Английская</option>
+              <option value="Другая">Другая кухня</option>
+            </select>
+          </div>
+
+          <div class="form-grid" style="grid-column: span 1; gap:10px; margin-top:0;">
+            <div class="form-group">
+              <label for="recipe-time">Время (мин) *</label>
+              <input type="number" id="recipe-time" min="1" required placeholder="20">
+            </div>
+            <div class="form-group">
+              <label for="recipe-portions">Порции *</label>
+              <input type="number" id="recipe-portions" min="1" value="2" required placeholder="2">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="recipe-difficulty">Сложность *</label>
+            <select id="recipe-difficulty" required>
+              <option value="Легко">Легко</option>
+              <option value="Средне">Средне</option>
+              <option value="Сложно">Сложно</option>
+            </select>
+          </div>
+
+          <div class="form-group full-width">
+            <label for="recipe-desc">Краткое описание *</label>
+            <textarea id="recipe-desc" rows="2" required placeholder="Например: Быстрый завтрак из яиц и спелых томатов..."></textarea>
+          </div>
+
+          <!-- Динамический список ингредиентов -->
+          <div class="form-group full-width">
+            <label>Ингредиенты рецепта *</label>
+            <div class="form-dynamic-list" id="form-ingredients-container">
+              <!-- Ряды ингредиентов вставляются сюда -->
+              <div class="form-dynamic-row">
+                <input type="text" placeholder="Ингредиент (например: сыр)" class="form-ing-name" required>
+                <input type="number" placeholder="Кол-во" class="form-ing-amount" step="any" min="0.1" required>
+                <select class="form-ing-unit">
+                  <option value="г">г</option>
+                  <option value="мл">мл</option>
+                  <option value="шт">шт</option>
+                  <option value="ст. л.">ст. л.</option>
+                  <option value="ч. л.">ч. л.</option>
+                  <option value="зубчик">зубчик</option>
+                  <option value="щепотка">щепотка</option>
+                </select>
+                <label style="display:flex; align-items:center; gap:4px; font-size:0.75rem; font-weight:600; cursor:pointer;" title="Базовый продукт (вода, соль, сахар), не будет требоваться от пользователя при поиске">
+                  <input type="checkbox" class="form-ing-basic"> Баз.
+                </label>
+                <button type="button" class="remove-row-btn" tabindex="-1">✕</button>
+              </div>
+            </div>
+            <button type="button" class="add-row-btn" id="form-add-ing-row" style="margin-top:8px;">+ Добавить ингредиент</button>
+          </div>
+
+          <!-- Динамический список шагов приготовления -->
+          <div class="form-group full-width">
+            <label>Шаги приготовления *</label>
+            <div class="form-dynamic-list" id="form-steps-container">
+              <!-- Ряды шагов -->
+              <div class="form-dynamic-row" style="align-items: flex-start;">
+                <span class="step-num-badge" style="background:var(--border-color); color:var(--text-muted); width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:0.8rem; margin-top:6px;">1</span>
+                <textarea placeholder="Опишите шаг приготовления..." class="form-step-text" rows="2" style="flex:1;" required></textarea>
+                <input type="number" placeholder="Таймер (сек)" class="form-step-timer" min="5" style="max-width:100px;" title="Опционально: время таймера в секундах (например, 600 сек = 10 минут)">
+                <button type="button" class="remove-row-btn" style="margin-top:6px;" tabindex="-1">✕</button>
+              </div>
+            </div>
+            <button type="button" class="add-row-btn" id="form-add-step-row" style="margin-top:8px;">+ Добавить шаг</button>
+          </div>
+
+        </div>
+
+        <div class="form-footer">
+          <button type="button" class="cancel-btn" id="close-custom-recipe-form-btn">Отмена</button>
+          <button type="submit" class="submit-btn">Сохранить рецепт</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Контейнер для Тост-уведомлений -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Подключение файлов JS -->
+  <script src="recipes.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
